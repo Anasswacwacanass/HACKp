@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>Crash Analyzer - قانوني</title>
+<style>
+body {
+  background:#0f0f0f;
+  color:#fff;
+  font-family:Arial;
+  text-align:center;
+  padding:20px;
+}
+textarea {
+  width:90%;
+  height:120px;
+  font-size:16px;
+  background:#1a1a1a;
+  color:#fff;
+  border:1px solid #444;
+  padding:10px;
+}
+button {
+  padding:12px 25px;
+  margin-top:15px;
+  font-size:18px;
+  background:#f5c542;
+  border:none;
+  cursor:pointer;
+  border-radius:6px;
+}
+.result {
+  margin-top:20px;
+  background:#1a1a1a;
+  padding:15px;
+  border-radius:8px;
+  text-align:right;
+}
+.low { color:#f44336; }
+.mid { color:#ff9800; }
+.safe { color:#4caf50; }
+</style>
+</head>
+
+<body>
+
+<h1>📊 Crash Analyzer – تحليل قانوني</h1>
+<p>أدخل المضاعفات مفصولين بفاصلة أو مسافة:</p>
+
+<textarea id="data" placeholder="1.03 1.24 2.15 1.10 5.21 1.45"></textarea>
+<br>
+<button onclick="analyze()">حلّل</button>
+
+<div class="result" id="output"></div>
+
+<script>
+function analyze() {
+  let raw = document.getElementById("data").value;
+  let nums = raw.split(/[\s,]+/)
+    .map(v => parseFloat(v))
+    .filter(v => !isNaN(v));
+
+  if (nums.length < 5) {
+    document.getElementById("output").innerHTML =
+      "<p>⚠️ دخل على الأقل 5 قيم باش يكون التحليل منطقي.</p>";
+    return;
+  }
+
+  let low = nums.filter(x => x < 2).length;
+  let mid = nums.filter(x => x >= 2 && x < 5).length;
+  let high = nums.filter(x => x >= 5).length;
+
+  let total = nums.length;
+
+  let lowP = ((low/total)*100).toFixed(1);
+  let midP = ((mid/total)*100).toFixed(1);
+  let highP = ((high/total)*100).toFixed(1);
+
+  let status = "";
+  if (lowP > 60) {
+    status = "<span class='low'>🔴 مخاطرة عالية – كثرة الانفجارات المبكّرة</span>";
+  } else if (lowP > 40) {
+    status = "<span class='mid'>🟠 مخاطرة متوسطة – تحقّق قبل اللعب</span>";
+  } else {
+    status = "<span class='safe'>🟢 مخاطرة منخفضة – الإيقاع هادئ</span>";
+  }
+
+  document.getElementById("output").innerHTML = `
+    <p>🔻 نسبة < 2x: ${lowP}%</p>
+    <p>🔸 نسبة 2x – 5x: ${midP}%</p>
+    <p>🔺 نسبة > 5x: ${highP}%</p>
+    <hr>
+    <p>${status}</p>
+    <p style="color:#888; font-size:13px;">
+    ⚠️ هذا تحليل إحصائي فقط وليس توقع للجولة الجاية.
+    </p>
+  `;
+}
+</script>
+
+</body>
+</html>
